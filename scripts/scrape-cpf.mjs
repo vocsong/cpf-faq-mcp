@@ -22,18 +22,19 @@ const APEX_URL =
 const FAQ_HANDLER_CLASS = "@udd/01pIW000000HHmA";
 const ARTICLE_CTRL_CLASS = "@udd/01pIW000000FpqD";
 
-function createTurndown() {
+function createTurndown(withGfm = true) {
   const td = new TurndownService({
     headingStyle: "atx",
     bulletListMarker: "-",
     codeBlockStyle: "fenced",
   });
-  td.use(gfm);
+  if (withGfm) td.use(gfm);
   td.remove(["script", "style", "noscript", "svg", "iframe", "button", "form"]);
   return td;
 }
 
-const turndown = createTurndown();
+const turndown = createTurndown(true);
+const turndownPlain = createTurndown(false);
 
 function absolutizeCpfUrl(href) {
   if (!href) return null;
@@ -93,7 +94,16 @@ function htmlToCleanMarkdown(html) {
     }
   }
 
-  let md = turndown.turndown(document.body.innerHTML);
+  let md;
+  try {
+    md = turndown.turndown(document.body.innerHTML);
+  } catch {
+    try {
+      md = turndownPlain.turndown(document.body.innerHTML);
+    } catch {
+      md = document.body.textContent || "";
+    }
+  }
   md = md
     .replace(/\u00a0/g, " ")
     .replace(/[ \t]+\n/g, "\n")
