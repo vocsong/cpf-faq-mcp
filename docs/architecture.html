@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPF FAQ MCP — System Architecture Infographic</title>
+  <style>
+    :root {
+      --bg: #f4f6f3;
+      --surface: #ffffff;
+      --surface-tint: #eef5f4;
+      --surface-amber: #fdf6ec;
+      --ink: #122124;
+      --ink-muted: #4b6166;
+      --ink-soft: #6c8085;
+      --border: #d7e2e0;
+      --border-strong: #b4cbc8;
+      --teal: #0a6160;
+      --teal-dark: #074746;
+      --teal-light: #e2f1ef;
+      --teal-mid: #16827f;
+      --amber: #c07114;
+      --amber-light: #faecd8;
+      --indigo: #33528a;
+      --indigo-light: #e9eff9;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 10px rgba(10, 45, 45, 0.05), 0 1px 2px rgba(10, 45, 45, 0.04);
+      --sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "JetBrains Mono", "Cascadia Code", "Consolas", ui-monospace, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(#cddbd8 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .canvas {
+      width: 100vw;
+      height: 100vh;
+      padding: clamp(10px, 1.5vh, 20px) clamp(14px, 1.8vw, 28px);
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: clamp(8px, 1.2vh, 16px);
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--teal);
+      border-radius: var(--radius);
+      padding: clamp(8px, 1.1vh, 14px) clamp(14px, 1.6vw, 22px);
+      box-shadow: var(--shadow);
+    }
+
+    .title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(9px, 0.72vw, 11px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #179b68;
+      box-shadow: 0 0 0 3px rgba(23, 155, 104, 0.2);
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: clamp(15px, 1.55vw, 23px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    h1 span {
+      color: var(--teal);
+    }
+
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: clamp(6px, 0.8vw, 12px);
+      flex-shrink: 0;
+    }
+
+    .kpi {
+      background: var(--surface-tint);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: clamp(5px, 0.7vh, 8px) clamp(9px, 0.9vw, 14px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+    }
+
+    .kpi.amber {
+      background: var(--surface-amber);
+      border-color: #ecd6b4;
+    }
+
+    .kpi-val {
+      font-size: clamp(12px, 1.1vw, 16px);
+      font-weight: 800;
+      color: var(--teal-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi.amber .kpi-val {
+      color: var(--amber);
+      font-family: var(--mono);
+      font-size: clamp(10px, 0.92vw, 13px);
+    }
+
+    .kpi-lbl {
+      font-size: clamp(8.5px, 0.68vw, 10.5px);
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* ================= MAIN PIPELINE ================= */
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr 22px 1.24fr 22px 1.05fr;
+      align-items: stretch;
+      min-height: 0;
+      gap: 0;
+    }
+
+    .connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .connector svg {
+      width: 22px;
+      height: 44px;
+      overflow: visible;
+    }
+
+    .flow-line {
+      stroke: var(--teal-mid);
+      stroke-width: 2.2;
+      stroke-dasharray: 4 3;
+      animation: dashFlow 1.6s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -14; }
+    }
+
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .stage.highlight {
+      border: 1.5px solid var(--teal);
+      box-shadow: 0 4px 18px rgba(10, 97, 96, 0.11);
+    }
+
+    .stage-head {
+      padding: clamp(8px, 1vh, 12px) clamp(10px, 1.1vw, 15px);
+      background: linear-gradient(180deg, #f9fbfb 0%, #f1f6f5 100%);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .stage.highlight .stage-head {
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #ffffff;
+      border-bottom-color: var(--teal-dark);
+    }
+
+    .stage-num {
+      width: clamp(22px, 1.8vw, 26px);
+      height: clamp(22px, 1.8vw, 26px);
+      border-radius: 7px;
+      background: var(--teal);
+      color: #ffffff;
+      font-size: clamp(11px, 0.85vw, 13px);
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .stage.highlight .stage-num {
+      background: #ffffff;
+      color: var(--teal-dark);
+    }
+
+    .stage-title-wrap {
+      min-width: 0;
+    }
+
+    .stage-title {
+      font-size: clamp(11.5px, 0.96vw, 14px);
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .stage-sub {
+      font-size: clamp(9px, 0.72vw, 11px);
+      color: var(--ink-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stage.highlight .stage-sub {
+      color: rgba(255, 255, 255, 0.82);
+    }
+
+    .stage-body {
+      padding: clamp(9px, 1.15vh, 14px) clamp(10px, 1.05vw, 14px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(7px, 1vh, 12px);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .box {
+      background: #f8faf9;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: clamp(7px, 0.9vh, 11px) clamp(8px, 0.9vw, 12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .box.grow {
+      flex: 1;
+    }
+
+    .v-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 10px;
+      margin: -4px 0;
+      color: var(--teal-mid);
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .box.teal {
+      background: var(--surface-tint);
+      border-color: var(--border-strong);
+    }
+
+    .box.amber {
+      background: var(--surface-amber);
+      border-color: #ebd3ad;
+    }
+
+    .box.indigo {
+      background: var(--indigo-light);
+      border-color: #c8d6ee;
+    }
+
+    .box-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: clamp(9.5px, 0.78vw, 11.5px);
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: clamp(4px, 0.55vh, 6px);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: clamp(8px, 0.64vw, 9.5px);
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      white-space: nowrap;
+    }
+
+    .badge.amber {
+      background: var(--amber-light);
+      color: #8f5007;
+    }
+
+    .badge.indigo {
+      background: #dce6f7;
+      color: var(--indigo);
+    }
+
+    .text-sm {
+      font-size: clamp(9.5px, 0.76vw, 11.3px);
+      line-height: 1.38;
+      color: var(--ink-muted);
+    }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 0.92em;
+      color: var(--teal-dark);
+      font-weight: 600;
+    }
+
+    /* Corpus Breakdown Bars */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.55vh, 7px);
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+      font-size: clamp(9.5px, 0.74vw, 11px);
+    }
+
+    .bar-track {
+      grid-column: 1 / -1;
+      height: 5px;
+      background: #e1ecea;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: -2px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--teal);
+    }
+
+    .bar-fill.alt1 { background: var(--teal-mid); }
+    .bar-fill.alt2 { background: var(--amber); }
+    .bar-fill.alt3 { background: var(--indigo); }
+
+    .audience-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .mini-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+
+    .mini-stat strong {
+      display: block;
+      font-size: clamp(11px, 0.9vw, 13.5px);
+      color: var(--teal-dark);
+    }
+
+    .mini-stat span {
+      font-size: clamp(8.5px, 0.66vw, 10px);
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* Search Pipeline Mini-Steps inside Stage 3 */
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.55vh, 6px);
+    }
+
+    .step-item {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 7px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--teal);
+      border-radius: 6px;
+      padding: clamp(5px, 0.6vh, 7px) 8px;
+    }
+
+    .step-item.amber { border-left-color: var(--amber); }
+    .step-item.indigo { border-left-color: var(--indigo); }
+
+    .step-idx {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-size: 10px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+    }
+
+    .step-item.amber .step-idx { background: var(--amber-light); color: #8f5007; }
+    .step-item.indigo .step-idx { background: var(--indigo-light); color: var(--indigo); }
+
+    .step-title {
+      font-size: clamp(9.5px, 0.76vw, 11.2px);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .step-desc {
+      font-size: clamp(8.5px, 0.68vw, 10.2px);
+      color: var(--ink-muted);
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    /* MCP Surface Pills */
+    .surface-groups {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.55vh, 6px);
+    }
+
+    .surface-row {
+      display: grid;
+      grid-template-columns: 58px 1fr;
+      gap: 6px;
+      align-items: start;
+    }
+
+    .surface-key {
+      font-size: clamp(8px, 0.62vw, 9.2px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-soft);
+      padding-top: 3px;
+    }
+
+    .chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .chip {
+      font-family: var(--mono);
+      font-size: clamp(7.8px, 0.6vw, 9.1px);
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--teal-dark);
+      padding: 1.5px 5px;
+      border-radius: 5px;
+    }
+
+    .chip.res {
+      border-color: #c8d6ee;
+      color: var(--indigo);
+      background: #f5f8fe;
+    }
+
+    .chip.prompt {
+      border-color: #ebd3ad;
+      color: #8f5007;
+      background: #fffaf2;
+    }
+
+    /* Stage 4: Clients & Live Trace */
+    .client-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .client-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: clamp(5px, 0.65vh, 7px) 6px;
+      text-align: center;
+    }
+
+    .client-pill strong {
+      display: block;
+      font-size: clamp(9.5px, 0.76vw, 11.2px);
+      color: var(--ink);
+    }
+
+    .client-pill span {
+      display: block;
+      font-size: clamp(8px, 0.62vw, 9.4px);
+      color: var(--ink-soft);
+      margin-top: 1px;
+    }
+
+    .trace-bubble {
+      background: var(--teal-dark);
+      color: #ffffff;
+      border-radius: 8px;
+      padding: clamp(6px, 0.75vh, 9px) 10px;
+      font-size: clamp(9.5px, 0.75vw, 11px);
+      line-height: 1.32;
+    }
+
+    .trace-bubble .q-tag {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #9be2de;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .trace-result {
+      background: #f3fbf8;
+      border: 1px solid #b8e0d2;
+      border-radius: 8px;
+      padding: clamp(6px, 0.75vh, 9px) 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .score-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: clamp(8.5px, 0.66vw, 10px);
+      color: #0e6f4a;
+      font-weight: 700;
+    }
+
+    .trace-answer {
+      font-size: clamp(9px, 0.72vw, 10.8px);
+      line-height: 1.35;
+      color: var(--ink);
+    }
+
+    .cite-link {
+      font-family: var(--mono);
+      font-size: clamp(8px, 0.62vw, 9.2px);
+      color: var(--teal);
+      background: #e5f4f1;
+      padding: 3px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= FOOTER GOVERNANCE BAR ================= */
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(8px, 1.1vw, 16px);
+    }
+
+    .gov-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(8px, 1vh, 12px) clamp(11px, 1.15vw, 16px);
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .gov-icon {
+      width: clamp(26px, 2vw, 32px);
+      height: clamp(26px, 2vw, 32px);
+      border-radius: 8px;
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .gov-card.amber .gov-icon { background: var(--amber-light); color: #8f5007; }
+    .gov-card.indigo .gov-icon { background: var(--indigo-light); color: var(--indigo); }
+
+    .gov-title {
+      font-size: clamp(10.5px, 0.86vw, 12.5px);
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 2px;
+    }
+
+    .gov-role {
+      font-size: clamp(8px, 0.62vw, 9.5px);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: #edf2f2;
+      color: var(--ink-muted);
+    }
+
+    .gov-text {
+      font-size: clamp(9px, 0.72vw, 11px);
+      line-height: 1.38;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="canvas">
+    <!-- TOP EXECUTIVE HEADER -->
+    <header class="header">
+      <div class="title-group">
+        <div class="eyebrow">
+          <span class="live-dot"></span>
+          <span>Live Prototype Architecture · Model Context Protocol (MCP) · Singapore Public Knowledge Layer</span>
+        </div>
+        <h1>CPF FAQ MCP: <span>Connecting Official CPF Knowledge to Consumer AI Agents</span></h1>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="kpi">
+          <span class="kpi-val">2,963</span>
+          <span class="kpi-lbl">Official CPF Docs</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">6 · 3 · 3</span>
+          <span class="kpi-lbl">Tools · Res · Prompts</span>
+        </div>
+        <div class="kpi">
+          <span class="kpi-val">Zero PII</span>
+          <span class="kpi-lbl">Public · Read-Only</span>
+        </div>
+        <div class="kpi amber">
+          <span class="kpi-val">cpf-faq.vocs.io/mcp</span>
+          <span class="kpi-lbl">Streamable HTTP · 59ms Edge</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4-STAGE ARCHITECTURE PIPELINE -->
+    <section class="pipeline" aria-label="End-to-end architecture pipeline">
+      <!-- STAGE 1 -->
+      <article class="stage">
+        <div class="stage-head">
+          <div class="stage-num">1</div>
+          <div class="stage-title-wrap">
+            <div class="stage-title">Official Knowledge Ingestion</div>
+            <div class="stage-sub">Offline polite sync · Zero live crawl risk</div>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="box teal">
+            <div class="box-label">
+              <span>Source: cpf.gov.sg</span>
+              <span class="badge">Structured + Sitemap</span>
+            </div>
+            <p class="text-sm">
+              Pulls full official taxonomy &amp; verbatim Q&amp;As via CPF's public Salesforce LWR endpoints + core AEM scheme guides.
+            </p>
+          </div>
+
+          <div class="v-arrow" aria-hidden="true">↓</div>
+
+          <div class="box grow">
+            <div class="box-label">
+              <span>Indexed Corpus Breakdown</span>
+              <span class="badge">2,963 total</span>
+            </div>
+            <div class="bar-list">
+              <div class="bar-row">
+                <span>Service FAQs (LWR)</span><strong>2,790</strong>
+                <div class="bar-track"><div class="bar-fill" style="width:94%"></div></div>
+              </div>
+              <div class="bar-row">
+                <span>Official Scheme Guides</span><strong>113</strong>
+                <div class="bar-track"><div class="bar-fill alt1" style="width:24%"></div></div>
+              </div>
+              <div class="bar-row">
+                <span>CPF Clarifies &amp; Policy FAQs</span><strong>60</strong>
+                <div class="bar-track"><div class="bar-fill alt2" style="width:14%"></div></div>
+              </div>
+            </div>
+            <div class="audience-split" style="margin-top:8px;">
+              <div class="mini-stat"><strong>2,491</strong><span>Member Docs</span></div>
+              <div class="mini-stat"><strong>472</strong><span>Employer Docs</span></div>
+            </div>
+          </div>
+
+          <div class="v-arrow" aria-hidden="true">↓</div>
+
+          <div class="box amber">
+            <div class="box-label">
+              <span>Clean Normalization</span>
+              <span class="badge amber">GFM Markdown</span>
+            </div>
+            <p class="text-sm">
+              Preserves policy tables, caveats, <span class="mono">&lt;lastmod&gt;</span> dates &amp; official links. Deterministic 28-byte SHA-256 IDs for idempotent re-syncs.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ARROW 1 -->
+      <div class="connector" aria-hidden="true">
+        <svg viewBox="0 0 22 44">
+          <line x1="0" y1="22" x2="15" y2="22" class="flow-line" />
+          <polygon points="14,16 22,22 14,28" fill="#0a6160" />
+        </svg>
+      </div>
+
+      <!-- STAGE 2 -->
+      <article class="stage">
+        <div class="stage-head">
+          <div class="stage-num">2</div>
+          <div class="stage-title-wrap">
+            <div class="stage-title">Dual Edge Knowledge Store</div>
+            <div class="stage-sub">Cloudflare APAC (Singapore) · Serverless</div>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="box teal grow">
+            <div class="box-label">
+              <span>Cloudflare D1 + SQLite FTS5</span>
+              <span class="badge">Lexical · BM25</span>
+            </div>
+            <p class="text-sm">
+              Stores full verbatim Markdown, official breadcrumbs, links &amp; sync metadata. Porter-stemmed FTS5 ranks <strong>Title 10×</strong>, Category 3×, Subcategory 2×, Body 1×.
+            </p>
+            <p class="text-sm" style="margin-top:5px;">
+              <strong>Strength:</strong> Exact acronyms (<span class="mono">FRS</span>, <span class="mono">BHS</span>, <span class="mono">OW</span>), scheme names &amp; rate tables.
+            </p>
+          </div>
+
+          <div class="box indigo grow">
+            <div class="box-label">
+              <span>Cloudflare Vectorize V2</span>
+              <span class="badge indigo">Semantic · 768-dim</span>
+            </div>
+            <p class="text-sm">
+              <strong>2,963</strong> cosine vectors via <span class="mono">@cf/baai/bge-base-en-v1.5</span> with native metadata indexes on <span class="mono">audience</span>, <span class="mono">doc_type</span> &amp; <span class="mono">category</span>.
+            </p>
+            <p class="text-sm" style="margin-top:5px;">
+              <strong>Strength:</strong> Colloquial phrasing (<em>"mum's scan"</em> → <em>"family member's outpatient treatment"</em>) &amp; semantic neighbors.
+            </p>
+          </div>
+
+          <div class="box">
+            <div class="box-label">
+              <span>Auditability Built In</span>
+              <span class="badge">Provenance</span>
+            </div>
+            <p class="text-sm">
+              Every record carries its exact canonical <span class="mono">cpf.gov.sg</span> URL, sitemap <span class="mono">last_modified</span>, and corpus <span class="mono">last_synced</span> timestamp.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <!-- ARROW 2 -->
+      <div class="connector" aria-hidden="true">
+        <svg viewBox="0 0 22 44">
+          <line x1="0" y1="22" x2="15" y2="22" class="flow-line" />
+          <polygon points="14,16 22,22 14,28" fill="#0a6160" />
+        </svg>
+      </div>
+
+      <!-- STAGE 3 (HERO / CENTERPIECE) -->
+      <article class="stage highlight">
+        <div class="stage-head">
+          <div class="stage-num">3</div>
+          <div class="stage-title-wrap">
+            <div class="stage-title">Hybrid Retrieval &amp; Headless MCP Worker</div>
+            <div class="stage-sub">POST https://cpf-faq.vocs.io/mcp · Streamable HTTP</div>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div style="flex:1; display:flex; flex-direction:column; justify-content:center;">
+            <div class="box-label" style="margin-bottom:6px;">
+              <span>4-Stage "Best-in-Class" Search Engine</span>
+              <span class="badge">hybrid_reranked</span>
+            </div>
+            <div class="step-stack">
+              <div class="step-item">
+                <div class="step-idx">A</div>
+                <div>
+                  <div class="step-title">Singapore CPF Query Expansion</div>
+                  <div class="step-desc">Expands 35+ acronyms (OA/SA/MA/RA, BRS/FRS/ERS, BHS, MRSS, LBS, CAYE) &amp; local phrasing (SA closure, Grab/PHV, mum/dad).</div>
+                </div>
+              </div>
+              <div class="step-item">
+                <div class="step-idx">B</div>
+                <div>
+                  <div class="step-title">Parallel Hybrid Fan-Out</div>
+                  <div class="step-desc">Queries D1 FTS5 (top 30) &amp; Vectorize cosine (top 30) concurrently at the edge.</div>
+                </div>
+              </div>
+              <div class="step-item amber">
+                <div class="step-idx">C</div>
+                <div>
+                  <div class="step-title">Reciprocal Rank Fusion (RRF)</div>
+                  <div class="step-desc">Merges lexical + semantic rankings with title-phrase boost into top 15 candidates.</div>
+                </div>
+              </div>
+              <div class="step-item indigo">
+                <div class="step-idx">D</div>
+                <div>
+                  <div class="step-title">Cross-Encoder Reranking (Workers AI)</div>
+                  <div class="step-desc"><span class="mono">bge-reranker-base</span> scores full Q+A relevance (75% rerank + 25% RRF) with automatic RRF fallback.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="box teal">
+            <div class="box-label">
+              <span>Full MCP Spec Surface</span>
+              <span class="badge">Stateless JSON-RPC</span>
+            </div>
+            <div class="surface-groups">
+              <div class="surface-row">
+                <span class="surface-key">Tools (6)</span>
+                <div class="chip-grid">
+                  <span class="chip">search_cpf_faq</span>
+                  <span class="chip">get_cpf_faq</span>
+                  <span class="chip">browse_cpf_faq_topics</span>
+                  <span class="chip">find_related_cpf_faqs</span>
+                  <span class="chip">list_recently_updated_cpf_faqs</span>
+                  <span class="chip">get_cpf_faq_corpus_info</span>
+                </div>
+              </div>
+              <div class="surface-row">
+                <span class="surface-key">Resources</span>
+                <div class="chip-grid">
+                  <span class="chip res">cpf-faq://catalog</span>
+                  <span class="chip res">cpf-faq://glossary</span>
+                  <span class="chip res">cpf-faq://faq/{slug}</span>
+                </div>
+              </div>
+              <div class="surface-row">
+                <span class="surface-key">Prompts</span>
+                <div class="chip-grid">
+                  <span class="chip prompt">answer_cpf_question</span>
+                  <span class="chip prompt">compare_cpf_schemes</span>
+                  <span class="chip prompt">cpf_life_event_checklist</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- ARROW 3 -->
+      <div class="connector" aria-hidden="true">
+        <svg viewBox="0 0 22 44">
+          <line x1="0" y1="22" x2="15" y2="22" class="flow-line" />
+          <polygon points="14,16 22,22 14,28" fill="#0a6160" />
+        </svg>
+      </div>
+
+      <!-- STAGE 4 -->
+      <article class="stage">
+        <div class="stage-head">
+          <div class="stage-num">4</div>
+          <div class="stage-title-wrap">
+            <div class="stage-title">AI Agents &amp; Grounded Replies</div>
+            <div class="stage-sub">Plug-and-play · Any MCP-compatible client</div>
+          </div>
+        </div>
+        <div class="stage-body">
+          <div class="client-row">
+            <div class="client-pill">
+              <strong>OpenAI Dots</strong>
+              <span>ChatGPT MCP</span>
+            </div>
+            <div class="client-pill">
+              <strong>Meta Muse</strong>
+              <span>Streamable HTTP</span>
+            </div>
+            <div class="client-pill">
+              <strong>Claude / IDEs</strong>
+              <span>Zero-config URL</span>
+            </div>
+          </div>
+
+          <div class="v-arrow" aria-hidden="true">↓</div>
+
+          <div class="trace-bubble">
+            <span class="q-tag">Live Verified Citizen Query</span>
+            "Can I use MediSave for my parent's outpatient scan?"
+          </div>
+
+          <div class="v-arrow" aria-hidden="true">↓</div>
+
+          <div class="trace-result" style="flex:1; justify-content:center;">
+            <div class="score-line">
+              <span>#1 HIT · hybrid_reranked</span>
+              <span>SCORE 0.9999</span>
+            </div>
+            <div class="trace-answer">
+              <strong>Can I use my MediSave to pay for my family member's outpatient treatment expenses?</strong><br />
+              Agent calls <span class="mono">get_cpf_faq</span> for full verbatim rules &amp; <span class="mono">find_related_cpf_faqs</span> to check exceptions—replying with exact figures &amp; zero hallucination.
+            </div>
+            <div class="cite-link">cpf.gov.sg/service/article/can-i-use-my-medisave-to-pay-for-my-family-member-s-outpatient-treatment-expenses</div>
+          </div>
+
+          <div class="box">
+            <div class="box-label">
+              <span>Multi-Turn Agent Pattern</span>
+              <span class="badge">Grounded</span>
+            </div>
+            <p class="text-sm">
+              1. <span class="mono">search_cpf_faq</span> → 2. <span class="mono">get_cpf_faq</span> (batch up to 5) → 3. <span class="mono">find_related_cpf_faqs</span> (caveats) → Cited reply.
+            </p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- BOTTOM EXECUTIVE GOVERNANCE & VALUE BAR -->
+    <footer class="footer-grid" aria-label="Executive governance and value summary">
+      <div class="gov-card">
+        <div class="gov-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="gov-title">Security &amp; Data Posture <span class="gov-role">CIO Lens</span></div>
+          <p class="gov-text">
+            Serves <strong>100% public, unclassified</strong> <span class="mono">cpf.gov.sg</span> content—zero Singpass, zero member PII, strictly read-only. Mirrors Singapore's public-data MCP pattern (OneMap MCP, SingStat MCP).
+          </p>
+        </div>
+      </div>
+
+      <div class="gov-card amber">
+        <div class="gov-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="gov-title">Accuracy &amp; Anti-Hallucination <span class="gov-role">HOD / Policy Lens</span></div>
+          <p class="gov-text">
+            Returns verbatim official Markdown, tables &amp; caveats—never generated summaries. Prompts enforce mandatory <span class="mono">cpf.gov.sg</span> URL citations, sibling caveat checks &amp; <span class="mono">last_synced</span> disclosure.
+          </p>
+        </div>
+      </div>
+
+      <div class="gov-card indigo">
+        <div class="gov-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+        </div>
+        <div>
+          <div class="gov-title">Rapid Delivery &amp; Production Path <span class="gov-role">CE Lens</span></div>
+          <p class="gov-text">
+            Built &amp; deployed end-to-end in hours on serverless edge (near-$0 run cost). Productionizing simply swaps the offline sync for CPF's internal Knowledge CMS API behind an official <span class="mono">mcp.cpf.gov.sg</span> host.
+          </p>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
