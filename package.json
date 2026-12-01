@@ -1,0 +1,33 @@
+{
+  "name": "cpf-faq-mcp",
+  "version": "0.1.0",
+  "description": "Public headless Streamable HTTP MCP server for Singapore CPF FAQs and official guides",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --ip 127.0.0.1",
+    "types": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "deploy": "wrangler deploy",
+    "scrape": "node scripts/scrape-cpf.mjs",
+    "seed:sql": "node scripts/build-seed-sql.mjs",
+    "embed": "node scripts/embed-and-upsert.mjs",
+    "smoke": "node scripts/smoke-test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "vocs.io": "file:../vocs.io/.vocs-code/worktrees/wanna-side-project-mcp-get",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "linkedom": "^0.18.12",
+    "turndown": "^7.2.2",
+    "turndown-plugin-gfm": "^1.0.2",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12",
+    "wrangler": "^4.158.0"
+  }
+}
